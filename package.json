@@ -1,0 +1,16 @@
+{
+  "name": "nexflow",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "validate": "node scripts/validate-artifact.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "node scripts/test.mjs && node scripts/test-shared.mjs && node scripts/test-notifications.mjs && node scripts/test-hardening.mjs",
+    "dev:memory": "node scripts/dev.mjs --memory"
+  },
+  "version": "4.0.0",
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,26 @@
+dist/
+site.tar.gz
+.local-data/
+node_modules/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Private configuration and generated files
+.dev.vars*
+.env*
+*.pem
+*.key
+*.sqlite*
+*.backup
+*.seo-backup
+*.zip
+*service-account*.json
+*serviceAccount*.json
+.wrangler/
+.local-data/
+node_modules/
+dist/

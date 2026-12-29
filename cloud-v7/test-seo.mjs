@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {createWorker} from './index.js';
+const env={DB:{},FIREBASE_PROJECT_ID:'mock',FIREBASE_WEB_API_KEY:'mock',NEXFLOW_SESSION_KEY:'aa'.repeat(32),NEXFLOW_LOCAL:'0'};
+const app=createWorker(()=>{throw Error('Anonymous SEO requests must not use Firebase')});
+const origin='https://smartflow.nizal-dev.workers.dev';
+const req=(path,opts={},e=env,base=origin)=>app.fetch(new Request(base+path,opts),e);
+let r=await req('/');
+assert.equal(r.status,200);
+assert.match(r.headers.get('content-type'),/text\/html/);
+assert.equal(r.headers.get('x-robots-tag'),null);
+assert.match(r.headers.get('content-security-policy'),/frame-ancestors 'none'/);
+const html=await r.text();
+assert.match(html,/<title>SmartFlow.*Mohamed Nizal<\/title>/);
+assert.ok(html.includes('<link rel="canonical" href="'+origin+'/">'));
+for(const term of ['name="description"','application/ld+json','href="/login"','href="/register"','Example project','Developed by','/favicon.ico'])assert.ok(html.includes(term),term);
+assert.doesNotMatch(html,/name="google-site-verification"|name="robots"/);
+r=await req('/robots.txt');assert.equal(r.status,200);assert.match(await r.text(),/Disallow: \/api\/\n.*[\s\S]*Sitemap: https:\/\/smartflow\.nizal-dev\.workers\.dev\/sitemap\.xml/);
+r=await req('/sitemap.xml');assert.equal(r.status,200);assert.equal((await r.text()).match(/<loc>[^<]*<\/loc>/g).join(),'<loc>'+origin+'/</loc>');
+for(const path of ['/login','/register']){r=await req(path);assert.equal(r.status,200);assert.match(r.headers.get('x-robots-tag'),/noindex/)}
+r=await req('/api/workspace',{headers:{'oai-authenticated-user-id':'forged'}});assert.equal(r.status,401);
+r=await req('/favicon.ico');assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/image\/png/);
+r=await req('/',{method:'HEAD'});assert.equal(r.status,200);assert.equal(await r.text(),'');
+r=await req('/',{}, {...env,GOOGLE_SITE_VERIFICATION:'valid-test_token123'});assert.match(await r.text(),/name="google-site-verification" content="valid-test_token123"/);
+r=await req('/',{}, {...env,GOOGLE_SITE_VERIFICATION:'"><script>alert(1)</script>'});assert.doesNotMatch(await r.text(),/google-site-verification|alert\(1\)/);
+r=await req('/',{}, {...env,NEXFLOW_LOCAL:'1'},'http://127.0.0.1:8787');assert.equal(r.status,200);assert.match(r.headers.get('x-robots-tag'),/noindex/);
+r=await req('/robots.txt',{}, {...env,NEXFLOW_LOCAL:'1'},'http://127.0.0.1:8787');assert.match(await r.text(),/Disallow: \/\n/);
+console.log('PASS: anonymous SmartFlow homepage, SEO metadata, sitemap, robots.txt, favicon, Google verification validation, private auth pages, API isolation, local noindex and HEAD.');

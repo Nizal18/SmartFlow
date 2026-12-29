@@ -1,0 +1,20 @@
+{
+    "name":  "smartflow-example",
+    "main":  "index.js",
+    "compatibility_date":  "2026-12-28",
+    "workers_dev":  true,
+    "preview_urls":  false,
+    "vars":  {
+                 "FIREBASE_PROJECT_ID":  "YOUR_FIREBASE_PROJECT_ID",
+                 "FIREBASE_WEB_API_KEY":  "YOUR_FIREBASE_WEB_API_KEY",
+                 "NEXFLOW_LOCAL":  "0"
+             },
+    "d1_databases":  [
+                         {
+                             "binding":  "DB",
+                             "database_name":  "smartflow-db",
+                             "database_id":  "00000000-0000-0000-0000-000000000000",
+                             "migrations_dir":  "migrations"
+                         }
+                     ]
+}

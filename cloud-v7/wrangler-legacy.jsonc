@@ -1,0 +1,7 @@
+{
+  "name": "nexflow",
+  "main": "legacy-redirect.js",
+  "compatibility_date": "2026-12-28",
+  "workers_dev": true,
+  "preview_urls": false
+}

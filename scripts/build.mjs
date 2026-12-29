@@ -1,0 +1,12 @@
+import { cpSync, mkdirSync, rmSync, copyFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const root=fileURLToPath(new URL('../',import.meta.url));
+process.chdir(root);
+await import('./assemble.mjs');
+rmSync('dist',{recursive:true,force:true});
+mkdirSync('dist/server',{recursive:true});
+mkdirSync('dist/.openai',{recursive:true});
+copyFileSync('worker/index.js','dist/server/index.js');
+copyFileSync('.openai/hosting.json','dist/.openai/hosting.json');
+cpSync('drizzle','dist/drizzle',{recursive:true});
+console.log('Built dist/server/index.js');
